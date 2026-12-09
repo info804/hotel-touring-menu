@@ -37,7 +37,7 @@
     <p>Sfoglia il menù completo, pagina per pagina</p>
   </div>
   <main>
-    <div class="pdf-wrap" id="pdf-pages" data-folder="pdf/ristorante" data-prefix="Menu_ristorante_pagina_" data-count="14"></div>
+    <div class="pdf-wrap" id="pdf-pages" data-folders="gruppo-2/pdf/ristorante:1-4,gruppo-3/pdf/ristorante:5-8,gruppo-4/pdf/ristorante:9-11,gruppo-5/pdf/ristorante:12-14" data-prefix="Menu_ristorante_pagina_" data-count="14"></div>
   </main>
   <a class="fab-back" id="fab" href="index.html" aria-label="Torna ai menù"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 3 11l8 8"/></svg><span data-t="menu">Menù</span></a>
   <footer class="site-footer">
@@ -49,7 +49,75 @@
     <p class="euro" data-t="pricesEuro">Tutti i prezzi indicati in euro.</p>
   </footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/pdf-viewer.js"></script>
+  <script>
+/**
+ * pdf-viewer.js — mostra le pagine PDF (una per file) una sotto l'altra.
+ * Uso: <div id="pdf-pages" data-folder="pdf/spa" data-prefix="Listino_SPA_pagina_" data-count="8"></div>
+ * Le pagine si caricano solo quando ci si avvicina scorrendo, così il telefono non scarica tutto subito.
+ */
+(function () {
+  'use strict';
+  var box = document.getElementById('pdf-pages');
+  if (!box) return;
+  var prefix = box.getAttribute('data-prefix');
+  var count = parseInt(box.getAttribute('data-count'), 10) || 0;
+
+  // data-folders: 'cartella:da-a,cartella:da-a' (ogni gruppo di pagine puo' stare in una cartella diversa)
+  var groups = (box.getAttribute('data-folders') || '').split(',').map(function (g) { var p = g.split(':'), r = p[1].split('-'); return { dir: p[0], from: +r[0], to: +r[1] }; });
+  function folderFor(i) { for (var k = 0; k < groups.length; k++) { if (i >= groups[k].from && i <= groups[k].to) return groups[k].dir; } return groups[0].dir; }
+  function url(i) { return folderFor(i) + '/' + prefix + (i < 10 ? '0' : '') + i + '.pdf'; }
+
+  var slots = [];
+  for (var i = 1; i <= count; i++) {
+    var fig = document.createElement('figure');
+    fig.className = 'pdf-page';
+    fig.setAttribute('data-src', url(i));
+    fig.innerHTML = '<div class="pdf-loading">Pagina ' + i + '…</div>' +
+      '<figcaption><a href="' + url(i) + '" target="_blank" rel="noopener">Apri pagina ' + i + ' a schermo intero</a></figcaption>';
+    box.appendChild(fig);
+    slots.push(fig);
+  }
+
+  var lib = window.pdfjsLib;
+  if (!lib) { slots.forEach(fallback); return; }
+  lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  function fallback(fig) {
+    var l = fig.querySelector('.pdf-loading');
+    if (l) l.textContent = 'Tocca il link qui sotto per vedere la pagina.';
+  }
+
+  function render(fig) {
+    if (fig.getAttribute('data-done')) return;
+    fig.setAttribute('data-done', '1');
+    lib.getDocument(fig.getAttribute('data-src')).promise.then(function (doc) {
+      return doc.getPage(1);
+    }).then(function (page) {
+      var cssW = fig.clientWidth || 600;
+      var base = page.getViewport({ scale: 1 });
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+      var vp = page.getViewport({ scale: (cssW / base.width) * ratio });
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise.then(function () {
+        var l = fig.querySelector('.pdf-loading');
+        if (l) l.replaceWith(canvas);
+      });
+    }).catch(function () { fallback(fig); });
+  }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); render(e.target); } });
+    }, { rootMargin: '600px 0px' });
+    slots.forEach(function (f) { io.observe(f); });
+  } else {
+    slots.forEach(render);
+  }
+})();
+
+</script>
   <script src="js/translate.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/site.js"></script>
