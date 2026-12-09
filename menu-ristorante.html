@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7EADB">
+  <title>Menu ristorante — Hotel Touring Livigno</title>
+  <meta name="description" content="Sfoglia il menù completo del ristorante dell'Hotel Touring a Livigno, pagina per pagina.">
+  <link rel="canonical" href="https://touring-menu.com/menu-ristorante.html">
+  <meta property="og:title" content="Menu ristorante — Hotel Touring Livigno">
+  <meta property="og:description" content="Sfoglia il menù completo del ristorante dell'Hotel Touring a Livigno, pagina per pagina.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://touring-menu.com/menu-ristorante.html">
+  <meta property="og:image" content="https://touring-menu.com/icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .pdf-wrap { max-width: var(--measure); margin: 0 auto; padding: 0 var(--gutter) 40px; display: flex; flex-direction: column; gap: 22px; }
+    .pdf-page { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+    .pdf-page canvas { display: block; width: 100%; height: auto; }
+    .pdf-loading { aspect-ratio: 1 / 1.414; display: grid; place-items: center; color: var(--ink-soft); font-style: italic; padding: 20px; text-align: center; }
+    .pdf-page figcaption { padding: 10px 14px; text-align: center; font-size: .95rem; border-top: 1px solid var(--line); }
+    .pdf-page figcaption a { color: var(--brick); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="mtn" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="back-btn" href="index.html"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 3 11l8 8"/></svg><span data-t="menu">Menù</span></a>
+    <span class="compact-title"></span>
+    <button class="lang-pill" type="button" data-lang-open aria-label="Lingua"><span class="code">IT</span></button>
+  </header>
+  <div class="intro">
+    <h1>Menu ristorante</h1>
+    <p>Sfoglia il menù completo, pagina per pagina</p>
+  </div>
+  <main>
+    <div class="pdf-wrap" id="pdf-pages" data-folder="pdf/ristorante" data-prefix="Menu_ristorante_pagina_" data-count="14"></div>
+  </main>
+  <a class="fab-back" id="fab" href="index.html" aria-label="Torna ai menù"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 3 11l8 8"/></svg><span data-t="menu">Menù</span></a>
+  <footer class="site-footer">
+    <h2 data-t="contact">Contattaci</h2>
+    <p class="biz">Hotel Touring Livigno — Touring srl</p>
+    <p>Via Plan, 117 — 23030 Livigno (SO), Italia</p>
+    <a href="tel:+390342996131">Tel. +39 0342 996131</a><br>
+    <a href="https://touringlivigno.com" target="_blank" rel="noopener">touringlivigno.com</a>
+    <p class="euro" data-t="pricesEuro">Tutti i prezzi indicati in euro.</p>
+  </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/pdf-viewer.js"></script>
+  <script src="js/translate.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/site.js"></script>
+  <script>TL.afterRender(null);</script>
+</body>
+</html>
